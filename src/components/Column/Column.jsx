@@ -1,19 +1,14 @@
-
 import Card from "../Card/Card";
+import { ColumnRoot, ColumnTitle, CardsList } from "./Column.styled";
 
 function Column({ title, cards }) {
   return (
-    <div className="main__column column">
-      <div className="column__title">
-        <p>{title}</p>
-      </div>
-
-      <div className="cards">
-        {cards.map((card) => (
-          <Card key={card.id} {...card} />
-        ))}
-      </div>
-    </div>
+    <ColumnRoot>
+      <ColumnTitle>{title}</ColumnTitle>
+      <CardsList>
+        {cards.map((card) => <Card key={card.id} {...card} />)}
+      </CardsList>
+    </ColumnRoot>
   );
 }
 

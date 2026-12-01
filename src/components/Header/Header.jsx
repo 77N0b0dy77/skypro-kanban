@@ -1,46 +1,36 @@
 import { useState } from "react";
 import PopUser from "../PopUser/PopUser";
+import {
+  HeaderRoot, HeaderContainer, HeaderInner, Logo, Navigation,
+  CreateButton, UserButton
+} from "./Header.styled";
 
 function Header() {
   const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <header className="header">
-      <div className="container">
-        <div className="header__block">
-          <div className="header__logo _show _light">
-            <a href="" target="_self">
-              <img src="/public/logo.svg" alt="logo" />
-            </a>
-          </div>
-
-          <div className="header__logo _dark">
-            <a href="" target="_self">
-              <img src="/images/logo_dark.png" alt="logo" />
-            </a>
-          </div>
-
-          <nav className="header__nav">
-            <button
-              className="header__btn-main-new _hover01"
-              id="btnMainNew"
-            >
-              <a href="#popNewCard">Создать новую задачу</a>
-            </button>
-
-            <button
+    <HeaderRoot>
+      <HeaderContainer>
+        <HeaderInner>
+          <Logo href="#" aria-label="На главную">
+            <img src="/logo.svg" alt="Skypro" />
+          </Logo>
+          <Navigation>
+            <CreateButton type="button" as="a" href="#popNewCard">
+              Создать новую задачу
+            </CreateButton>
+            <UserButton
               type="button"
-              className="header__user _hover02"
-              onClick={() => setIsVisible(!isVisible)}
+              aria-expanded={isVisible}
+              onClick={() => setIsVisible((visible) => !visible)}
             >
               Ivan Ivanov
-            </button>
-
+            </UserButton>
             {isVisible && <PopUser />}
-          </nav>
-        </div>
-      </div>
-    </header>
+          </Navigation>
+        </HeaderInner>
+      </HeaderContainer>
+    </HeaderRoot>
   );
 }
 
