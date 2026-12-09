@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   CardItem, CardSurface, CardTop, Topic, MoreLink, MoreDot,
   CardBody, CardTitle, CardDate, CalendarIcon
@@ -9,7 +10,7 @@ const topicColors = {
   "Web Design": "orange",
 };
 
-function Card({ topic, title, date }) {
+function Card({ id, topic, title, date }) {
   const color = topicColors[topic] || "gray";
   const formattedDate = date
     ? date.split("-").reverse().map((part, index) =>
@@ -22,14 +23,14 @@ function Card({ topic, title, date }) {
       <CardSurface>
         <CardTop>
           <Topic $color={color}>{topic}</Topic>
-          <MoreLink href="#popBrowse" aria-label={`Открыть задачу: ${title}`}>
+          <MoreLink as={Link} to={`/card/${id}`} aria-label={`Открыть задачу: ${title}`}>
             <MoreDot /><MoreDot /><MoreDot />
           </MoreLink>
         </CardTop>
         <CardBody>
-          <a href="#popBrowse">
+          <Link to={`/card/${id}`}>
             <CardTitle>{title}</CardTitle>
-          </a>
+          </Link>
           <CardDate>
             <CalendarIcon viewBox="0 0 13 13" aria-hidden="true">
               <rect x="1.2" y="2" width="10.6" height="9.7" rx="1.2" />
