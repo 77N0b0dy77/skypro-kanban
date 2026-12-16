@@ -1,15 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
   HeaderRoot, HeaderContainer, HeaderInner, Logo, Navigation,
   CreateButton, UserButton
 } from "./Header.styled";
+import {
+  UserPopup, UserName, UserMail, ThemeRow, ThemeSwitch, LogoutButton
+} from "../PopUser/PopUser.styled";
 
 function Header() {
   const [isVisible, setIsVisible] = useState(false);
+  const [isDark, setIsDark] = useState(() => localStorage.getItem("theme") === "dark");
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.body.classList.toggle("dark-theme", isDark);
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  }, [isDark]);
 
   return (
     <HeaderRoot>
@@ -22,19 +31,36 @@ function Header() {
             <CreateButton type="button" as={Link} to="/tasks/new">
               Создать новую задачу
             </CreateButton>
-            <UserButton type="button" aria-expanded={isVisible}
-              onClick={() => setIsVisible((visible) => !visible)}>
+            <UserButton
+              type="button"
+              aria-expanded={isVisible}
+              onClick={() => setIsVisible((visible) => !visible)}
+            >
               {user?.name || "Пользователь"}
             </UserButton>
             {isVisible && (
-              <div style={{ position: "absolute", top: 51, right: 0, zIndex: 5,
-                width: 230, padding: 24, background: "#fff", borderRadius: 10,
-                boxShadow: "0 10px 39px rgba(26,56,101,.16)", textAlign: "center" }}>
-                <p>{user?.email}</p>
-                <button style={{ marginTop: 16 }} onClick={() => navigate("/exit")}>
+              <UserPopup>
+                <UserName>{user?.name || "Пользователь"}</UserName>
+                <UserMail>{user?.email || user?.login || ""}</UserMail>
+                <ThemeRow>
+                  <span>Тёмная тема</span>
+                  <ThemeSwitch
+                    type="checkbox"
+                    checked={isDark}
+                    onChange={(event) => setIsDark(event.target.checked)}
+                    aria-label="Переключить тёмную тему"
+                  />
+                </ThemeRow>
+                <LogoutButton
+                  type="button"
+                  onClick={() => {
+                    setIsVisible(false);
+                    navigate("/exit");
+                  }}
+                >
                   Выйти
-                </button>
-              </div>
+                </LogoutButton>
+              </UserPopup>
             )}
           </Navigation>
         </HeaderInner>

@@ -1,16 +1,66 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
 import { getApiError } from "../../services/http";
-import { TaskScreen, AuthCard, PageActions } from "./AuthPages.styled";
+import {
+  TaskOverlay,
+  TaskCard,
+  TaskActions,
+  TaskCalendar,
+} from "./AuthPages.styled";
 
 const topics = ["Web Design", "Research", "Copywriting"];
 const statuses = ["Без статуса", "Нужно сделать", "В работе", "Тестирование", "Готово"];
+const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const monthNames = [
+  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
+];
 
 function toDateInputValue(value) {
   if (!value) return "";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
+  if (Number.isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function parseDate(value) {
+  if (!value) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function formatDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getCalendarDays(monthDate) {
+  const year = monthDate.getFullYear();
+  const month = monthDate.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  const start = new Date(year, month, 1 - mondayOffset);
+  return Array.from({ length: 42 }, (_, index) => {
+    const day = new Date(start);
+    day.setDate(start.getDate() + index);
+    return day;
+  });
+}
+
+function formatSelectedDate(value) {
+  const date = parseDate(value);
+  if (!date) return "Дата не выбрана";
+  return date.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
@@ -18,14 +68,34 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
   const [name, setName] = useState(initialTask?.title || "");
   const [description, setDescription] = useState(initialTask?.description || "");
   const [topic, setTopic] = useState(initialTask?.topic || topics[0]);
-  const [status, setStatus] = useState(initialTask?.status || statuses[0]);
+  const [status] = useState(initialTask?.status || statuses[0]);
   const [date, setDate] = useState(toDateInputValue(initialTask?.date));
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const selected = parseDate(toDateInputValue(initialTask?.date));
+    return selected
+      ? new Date(selected.getFullYear(), selected.getMonth(), 1)
+      : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  });
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
+  const todayKey = formatDateKey(new Date());
+
+  const changeMonth = (step) => {
+    setVisibleMonth((current) =>
+      new Date(current.getFullYear(), current.getMonth() + step, 1)
+    );
+  };
+
+  const selectDate = (day) => {
+    setDate(formatDateKey(day));
+  };
 
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+
     if (name.trim().length < 2) {
       setError("Название задачи должно содержать не менее 2 символов.");
       return;
@@ -34,14 +104,19 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
       setError("Проверьте категорию и статус задачи.");
       return;
     }
+
     setIsSubmitting(true);
     try {
+      const chosenDate = date || todayKey;
+      const parsed = parseDate(chosenDate);
       await onSave({
         title: name.trim(),
         description: description.trim(),
         topic,
         status,
-        date: date ? new Date(`${date}T12:00:00`).toISOString() : new Date().toISOString(),
+        date: parsed
+          ? new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 12).toISOString()
+          : new Date().toISOString(),
       });
       navigate("/");
     } catch (requestError) {
@@ -53,34 +128,113 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
 
   return (
     <PageLayout>
-      <TaskScreen>
-        <AuthCard onSubmit={submit}>
-          <h1>{title}</h1>
-          {taskId && <p><b>ID задачи:</b> {taskId}</p>}
-          <input value={name} onChange={(e) => setName(e.target.value)}
-            placeholder="Название задачи" minLength={2} required />
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)}
-            placeholder="Описание задачи" rows={5} />
-          <label>Категория
-            <select value={topic} onChange={(e) => setTopic(e.target.value)}>
-              {topics.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-          </label>
-          <label>Статус
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              {statuses.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-          </label>
-          <label>Срок исполнения
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </label>
+      <TaskOverlay>
+        <TaskCard onSubmit={submit}>
+          <button
+            className="task-close"
+            type="button"
+            aria-label="Закрыть окно"
+            onClick={() => navigate(-1)}
+          >
+            ×
+          </button>
+
+          <h1>{title || "Создание задачи"}</h1>
+          {taskId && <p className="task-id"><b>ID задачи:</b> {taskId}</p>}
+
+          <div className="task-main">
+            <div className="task-fields">
+              <label>
+                Название задачи
+                <input
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Введите название задачи"
+                  minLength={2}
+                  required
+                />
+              </label>
+
+              <label>
+                Описание задачи
+                <textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder="Введите описание задачи"
+                  rows={7}
+                />
+              </label>
+            </div>
+
+            <TaskCalendar>
+              <div className="calendar-heading">
+                <span>Даты</span>
+                <div className="month-controls">
+                  <button type="button" aria-label="Предыдущий месяц" onClick={() => changeMonth(-1)}>‹</button>
+                  <strong>{monthNames[visibleMonth.getMonth()]} {visibleMonth.getFullYear()}</strong>
+                  <button type="button" aria-label="Следующий месяц" onClick={() => changeMonth(1)}>›</button>
+                </div>
+              </div>
+
+              <div className="calendar-grid weekdays">
+                {weekDays.map((day) => <span key={day}>{day}</span>)}
+              </div>
+              <div className="calendar-grid days">
+                {calendarDays.map((day) => {
+                  const key = formatDateKey(day);
+                  const outsideMonth = day.getMonth() !== visibleMonth.getMonth();
+                  const selected = key === date;
+                  const today = key === todayKey;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={[
+                        outsideMonth ? "outside" : "",
+                        selected ? "selected" : "",
+                        today ? "today" : "",
+                      ].filter(Boolean).join(" ")}
+                      onClick={() => selectDate(day)}
+                      aria-pressed={selected}
+                      aria-label={day.toLocaleDateString("ru-RU")}
+                    >
+                      {day.getDate()}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="selected-date">{formatSelectedDate(date)}</p>
+            </TaskCalendar>
+          </div>
+
+          <fieldset className="topic-picker">
+            <legend>Категория</legend>
+            <div className="topic-options">
+              {topics.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={`topic-chip ${topic === item ? "active" : ""} topic-${topics.indexOf(item)}`}
+                  onClick={() => setTopic(item)}
+                  aria-pressed={topic === item}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           {error && <p className="error" role="alert">{error}</p>}
-          <PageActions>
-            <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Сохраняем..." : "Сохранить"}</button>
-            <button type="button" className="secondary" onClick={() => navigate(-1)}>Отмена</button>
-          </PageActions>
-        </AuthCard>
-      </TaskScreen>
+          <TaskActions>
+            <button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Сохраняем..." : (title?.toLowerCase().includes("редакт") ? "Сохранить" : "Создать задачу")}
+            </button>
+            <button type="button" className="secondary" onClick={() => navigate(-1)}>
+              Отмена
+            </button>
+          </TaskActions>
+        </TaskCard>
+      </TaskOverlay>
     </PageLayout>
   );
 }

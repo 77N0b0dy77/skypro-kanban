@@ -9,11 +9,11 @@ export const http = axios.create({
 
   transformRequest: [
     (data) => {
-      if (data == null || typeof data === "string") {
-        return data;
-      }
+      if (data == null) return data;
 
-      return JSON.stringify(data);
+      return typeof data === "string"
+        ? data
+        : JSON.stringify(data);
     },
   ],
 });
@@ -25,19 +25,31 @@ http.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // Запрещаем Axios автоматически добавлять Content-Type.
-  config.headers.set("Content-Type", false);
+  config.headers.delete("Content-Type");
 
   return config;
 });
 
 export function getApiError(error) {
-  return (
+  const message =
     error?.response?.data?.message ||
     error?.response?.data?.error ||
-    error?.message ||
-    "Произошла ошибка. Попробуйте ещё раз."
-  );
+    error?.message;
+
+  if (typeof message === "string") {
+    return message;
+  }
+
+  if (message != null) {
+    try {
+      return JSON.stringify(message);
+    } catch {
+      return "Произошла ошибка. Попробуйте ещё раз.";
+    }
+  }
+
+  return "Произошла ошибка. Попробуйте ещё раз.";
 }
+
 
 export default http;

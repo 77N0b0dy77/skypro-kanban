@@ -1,5 +1,24 @@
 
-import { http, TOKEN_KEY, USER_KEY } from "./http";
+import { TOKEN_KEY, USER_KEY } from "./http";
+
+const API_URL = "https://wedev-api.sky.pro/api";
+
+async function authRequest(endpoint, body) {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || data?.error || "Ошибка авторизации"
+    );
+  }
+
+  return data.user;
+}
 
 function persistUser(user) {
   if (!user?.token) {
@@ -7,7 +26,6 @@ function persistUser(user) {
   }
 
   localStorage.setItem(TOKEN_KEY, user.token);
-
   localStorage.setItem(
     USER_KEY,
     JSON.stringify({
@@ -21,22 +39,22 @@ function persistUser(user) {
 }
 
 export async function registerUser({ name, login, password }) {
-  const { data } = await http.post("/user", {
+  const user = await authRequest("/user", {
     name,
     login,
     password,
   });
 
-  return persistUser(data.user);
+  return persistUser(user);
 }
 
 export async function loginUser({ login, password }) {
-  const { data } = await http.post("/user/login", {
+  const user = await authRequest("/user/login", {
     login,
     password,
   });
 
-  return persistUser(data.user);
+  return persistUser(user);
 }
 
 export function getStoredUser() {
@@ -47,10 +65,9 @@ export function getStoredUser() {
 
   try {
     const user = JSON.parse(rawUser);
-    return user && user.login ? user : null;
+    return user?.login ? user : null;
   } catch {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    clearAuth();
     return null;
   }
 }
