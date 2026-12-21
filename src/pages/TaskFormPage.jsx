@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
 import { getApiError } from "../../services/http";
 import {
@@ -21,10 +21,7 @@ function toDateInputValue(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function parseDate(value) {
@@ -34,10 +31,7 @@ function parseDate(value) {
 }
 
 function formatDateKey(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function getCalendarDays(monthDate) {
@@ -46,6 +40,7 @@ function getCalendarDays(monthDate) {
   const firstDay = new Date(year, month, 1);
   const mondayOffset = (firstDay.getDay() + 6) % 7;
   const start = new Date(year, month, 1 - mondayOffset);
+
   return Array.from({ length: 42 }, (_, index) => {
     const day = new Date(start);
     day.setDate(start.getDate() + index);
@@ -65,6 +60,9 @@ function formatSelectedDate(value) {
 
 export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isModal = Boolean(location.state?.backgroundLocation);
+
   const [name, setName] = useState(initialTask?.title || "");
   const [description, setDescription] = useState(initialTask?.description || "");
   const [topic, setTopic] = useState(initialTask?.topic || topics[0]);
@@ -88,8 +86,14 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
     );
   };
 
-  const selectDate = (day) => {
-    setDate(formatDateKey(day));
+  const selectDate = (day) => setDate(formatDateKey(day));
+
+  const closeForm = () => {
+    if (isModal) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
   };
 
   const submit = async (event) => {
@@ -100,15 +104,18 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
       setError("Название задачи должно содержать не менее 2 символов.");
       return;
     }
+
     if (!topic || !statuses.includes(status) || !topics.includes(topic)) {
       setError("Проверьте категорию и статус задачи.");
       return;
     }
 
     setIsSubmitting(true);
+
     try {
       const chosenDate = date || todayKey;
       const parsed = parseDate(chosenDate);
+
       await onSave({
         title: name.trim(),
         description: description.trim(),
@@ -118,7 +125,8 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
           ? new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 12).toISOString()
           : new Date().toISOString(),
       });
-      navigate("/");
+
+      closeForm();
     } catch (requestError) {
       setError(getApiError(requestError));
     } finally {
@@ -126,115 +134,123 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
     }
   };
 
-  return (
-    <PageLayout>
-      <TaskOverlay>
-        <TaskCard onSubmit={submit}>
-          <button
-            className="task-close"
-            type="button"
-            aria-label="Закрыть окно"
-            onClick={() => navigate(-1)}
-          >
-            ×
-          </button>
+  const content = (
+    <TaskOverlay>
+      <TaskCard onSubmit={submit}>
+        <button
+          className="task-close"
+          type="button"
+          aria-label="Закрыть окно"
+          onClick={closeForm}
+        >
+          ×
+        </button>
 
-          <h1>{title || "Создание задачи"}</h1>
-          {taskId && <p className="task-id"><b>ID задачи:</b> {taskId}</p>}
+        <h1>{title || "Создание задачи"}</h1>
+        {taskId && <p className="task-id"><b>ID задачи:</b> {taskId}</p>}
 
-          <div className="task-main">
-            <div className="task-fields">
-              <label>
-                Название задачи
-                <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Введите название задачи"
-                  minLength={2}
-                  required
-                />
-              </label>
+        <div className="task-main">
+          <div className="task-fields">
+            <label>
+              Название задачи
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Введите название задачи"
+                minLength={2}
+                required
+              />
+            </label>
 
-              <label>
-                Описание задачи
-                <textarea
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Введите описание задачи"
-                  rows={7}
-                />
-              </label>
-            </div>
-
-            <TaskCalendar>
-              <div className="calendar-heading">
-                <span>Даты</span>
-                <div className="month-controls">
-                  <button type="button" aria-label="Предыдущий месяц" onClick={() => changeMonth(-1)}>‹</button>
-                  <strong>{monthNames[visibleMonth.getMonth()]} {visibleMonth.getFullYear()}</strong>
-                  <button type="button" aria-label="Следующий месяц" onClick={() => changeMonth(1)}>›</button>
-                </div>
-              </div>
-
-              <div className="calendar-grid weekdays">
-                {weekDays.map((day) => <span key={day}>{day}</span>)}
-              </div>
-              <div className="calendar-grid days">
-                {calendarDays.map((day) => {
-                  const key = formatDateKey(day);
-                  const outsideMonth = day.getMonth() !== visibleMonth.getMonth();
-                  const selected = key === date;
-                  const today = key === todayKey;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className={[
-                        outsideMonth ? "outside" : "",
-                        selected ? "selected" : "",
-                        today ? "today" : "",
-                      ].filter(Boolean).join(" ")}
-                      onClick={() => selectDate(day)}
-                      aria-pressed={selected}
-                      aria-label={day.toLocaleDateString("ru-RU")}
-                    >
-                      {day.getDate()}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="selected-date">{formatSelectedDate(date)}</p>
-            </TaskCalendar>
+            <label>
+              Описание задачи
+              <textarea
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Введите описание задачи"
+                rows={7}
+              />
+            </label>
           </div>
 
-          <fieldset className="topic-picker">
-            <legend>Категория</legend>
-            <div className="topic-options">
-              {topics.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={`topic-chip ${topic === item ? "active" : ""} topic-${topics.indexOf(item)}`}
-                  onClick={() => setTopic(item)}
-                  aria-pressed={topic === item}
-                >
-                  {item}
-                </button>
-              ))}
+          <TaskCalendar>
+            <div className="calendar-heading">
+              <span>Даты</span>
+              <div className="month-controls">
+                <button type="button" aria-label="Предыдущий месяц" onClick={() => changeMonth(-1)}>‹</button>
+                <strong>{monthNames[visibleMonth.getMonth()]} {visibleMonth.getFullYear()}</strong>
+                <button type="button" aria-label="Следующий месяц" onClick={() => changeMonth(1)}>›</button>
+              </div>
             </div>
-          </fieldset>
 
-          {error && <p className="error" role="alert">{error}</p>}
-          <TaskActions>
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Сохраняем..." : (title?.toLowerCase().includes("редакт") ? "Сохранить" : "Создать задачу")}
-            </button>
-            <button type="button" className="secondary" onClick={() => navigate(-1)}>
-              Отмена
-            </button>
-          </TaskActions>
-        </TaskCard>
-      </TaskOverlay>
-    </PageLayout>
+            <div className="calendar-grid weekdays">
+              {weekDays.map((day) => <span key={day}>{day}</span>)}
+            </div>
+
+            <div className="calendar-grid days">
+              {calendarDays.map((day) => {
+                const key = formatDateKey(day);
+                const outsideMonth = day.getMonth() !== visibleMonth.getMonth();
+                const selected = key === date;
+                const today = key === todayKey;
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={[
+                      outsideMonth ? "outside" : "",
+                      selected ? "selected" : "",
+                      today ? "today" : "",
+                    ].filter(Boolean).join(" ")}
+                    onClick={() => selectDate(day)}
+                    aria-pressed={selected}
+                    aria-label={day.toLocaleDateString("ru-RU")}
+                  >
+                    {day.getDate()}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="selected-date">{formatSelectedDate(date)}</p>
+          </TaskCalendar>
+        </div>
+
+        <fieldset className="topic-picker">
+          <legend>Категория</legend>
+          <div className="topic-options">
+            {topics.map((item, index) => (
+              <button
+                key={item}
+                type="button"
+                className={`topic-chip ${topic === item ? "active" : ""} topic-${index}`}
+                onClick={() => setTopic(item)}
+                aria-pressed={topic === item}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        {error && <p className="error" role="alert">{error}</p>}
+
+        <TaskActions>
+          <button type="submit" disabled={isSubmitting}>
+            {isSubmitting
+              ? "Сохраняем..."
+              : title?.toLowerCase().includes("редакт")
+                ? "Сохранить"
+                : "Создать задачу"}
+          </button>
+          <button type="button" className="secondary" onClick={closeForm}>
+            Отмена
+          </button>
+        </TaskActions>
+      </TaskCard>
+    </TaskOverlay>
   );
+
+  return isModal ? content : <PageLayout>{content}</PageLayout>;
 }

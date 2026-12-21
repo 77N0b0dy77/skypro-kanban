@@ -1,11 +1,21 @@
+
 import styled from "styled-components";
 
 export const HeaderRoot = styled.header`
   width: 100%;
   margin: 0 auto;
-  background: #fff;
   position: relative;
   z-index: 3;
+
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  body.dark-theme & {
+    background: rgba(32, 36, 48, 0.86);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  }
 `;
 
 export const HeaderContainer = styled.div`
@@ -14,7 +24,9 @@ export const HeaderContainer = styled.div`
   margin: 0 auto;
   padding: 0 30px;
 
-  @media (max-width: 495px) { padding: 0 16px; }
+  @media (max-width: 495px) {
+    padding: 0 16px;
+  }
 `;
 
 export const HeaderInner = styled.div`
@@ -24,13 +36,22 @@ export const HeaderInner = styled.div`
   justify-content: space-between;
   padding: 0 10px;
   position: relative;
+
+  @media (max-width: 495px) {
+    min-height: 60px;
+    padding: 0;
+  }
 `;
 
 export const Logo = styled.a`
   display: inline-flex;
   align-items: center;
 
-  img { display: block; width: 85px; height: auto; }
+  img {
+    display: block;
+    width: 85px;
+    height: auto;
+  }
 `;
 
 export const Navigation = styled.nav`
@@ -40,33 +61,37 @@ export const Navigation = styled.nav`
   gap: 20px;
   position: relative;
 
-  @media (max-width: 495px) { gap: 12px; }
+  @media (max-width: 495px) {
+    gap: 12px;
+  }
 `;
 
 export const CreateButton = styled.button`
   min-width: 178px;
-  min-height: 30px;
-  padding: 0 12px;
+  min-height: 38px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 4px;
-  background: #565EEF;
+  border-radius: 6px;
+  background: var(--accent, #565eef);
   color: #fff;
   font-size: 14px;
   font-weight: 500;
   transition: background .2s ease;
 
-  &:hover { background: #33399b; }
+  &:hover {
+    background: var(--accent-hover, #33399b);
+  }
 
   @media (max-width: 495px) {
     position: fixed;
     z-index: 4;
     left: 16px;
-    bottom: 30px;
+    bottom: 20px;
     width: calc(100vw - 32px);
-    min-height: 40px;
+    min-height: 44px;
   }
 `;
 
@@ -78,7 +103,7 @@ export const UserButton = styled.button`
   gap: 7px;
   border: 0;
   background: transparent;
-  color: #565EEF;
+  color: var(--accent, #565eef);
   font-size: 14px;
 
   &::after {
@@ -91,5 +116,7 @@ export const UserButton = styled.button`
     transform: rotate(45deg);
   }
 
-  &:hover { color: #33399b; }
+  &:hover {
+    color: var(--accent-hover, #33399b);
+  }
 `;
