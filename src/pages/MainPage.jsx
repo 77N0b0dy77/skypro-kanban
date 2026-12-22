@@ -1,6 +1,6 @@
 import Column from "../components/Column/Column";
 import PageLayout from "../components/PageLayout";
-import { useTasks } from "../context/TasksContext";
+import { useTasks } from "../context/TaskContext";
 import { MainRoot, MainContainer, MainContent, Loading } from "../components/Main/Main.styled";
 
 const columns = ["Без статуса", "Нужно сделать", "В работе", "Тестирование", "Готово"];

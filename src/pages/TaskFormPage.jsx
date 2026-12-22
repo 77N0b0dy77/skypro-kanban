@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
@@ -10,35 +11,65 @@ import {
 } from "./AuthPages.styled";
 
 const topics = ["Web Design", "Research", "Copywriting"];
-const statuses = ["Без статуса", "Нужно сделать", "В работе", "Тестирование", "Готово"];
+
+const statuses = [
+  "Без статуса",
+  "Нужно сделать",
+  "В работе",
+  "Тестирование",
+  "Готово",
+];
+
 const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
 const monthNames = [
-  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
+  "Январь",
+  "Февраль",
+  "Март",
+  "Апрель",
+  "Май",
+  "Июнь",
+  "Июль",
+  "Август",
+  "Сентябрь",
+  "Октябрь",
+  "Ноябрь",
+  "Декабрь",
 ];
 
 function toDateInputValue(value) {
   if (!value) return "";
+
   const date = new Date(value);
+
   if (Number.isNaN(date.getTime())) return "";
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+  return `${date.getFullYear()}-${String(
+    date.getMonth() + 1
+  ).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function parseDate(value) {
   if (!value) return null;
+
   const [year, month, day] = value.split("-").map(Number);
+
   return new Date(year, month - 1, day);
 }
 
 function formatDateKey(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return `${date.getFullYear()}-${String(
+    date.getMonth() + 1
+  ).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function getCalendarDays(monthDate) {
   const year = monthDate.getFullYear();
   const month = monthDate.getMonth();
+
   const firstDay = new Date(year, month, 1);
   const mondayOffset = (firstDay.getDay() + 6) % 7;
+
   const start = new Date(year, month, 1 - mondayOffset);
 
   return Array.from({ length: 42 }, (_, index) => {
@@ -50,7 +81,9 @@ function getCalendarDays(monthDate) {
 
 function formatSelectedDate(value) {
   const date = parseDate(value);
+
   if (!date) return "Дата не выбрана";
+
   return date.toLocaleDateString("ru-RU", {
     day: "numeric",
     month: "long",
@@ -58,35 +91,86 @@ function formatSelectedDate(value) {
   });
 }
 
-export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
+export default function TaskFormPage({
+  initialTask,
+  onSave,
+  title,
+  taskId,
+}) {
   const navigate = useNavigate();
   const location = useLocation();
-  const isModal = Boolean(location.state?.backgroundLocation);
 
-  const [name, setName] = useState(initialTask?.title || "");
-  const [description, setDescription] = useState(initialTask?.description || "");
-  const [topic, setTopic] = useState(initialTask?.topic || topics[0]);
-  const [status] = useState(initialTask?.status || statuses[0]);
-  const [date, setDate] = useState(toDateInputValue(initialTask?.date));
+  const isModal = Boolean(
+    location.state?.backgroundLocation
+  );
+
+  const [name, setName] = useState(
+    initialTask?.title || ""
+  );
+
+  const [description, setDescription] = useState(
+    initialTask?.description || ""
+  );
+
+  const [topic, setTopic] = useState(
+    initialTask?.topic || topics[0]
+  );
+
+  const [status] = useState(
+    initialTask?.status || statuses[0]
+  );
+
+  const [date, setDate] = useState(
+    toDateInputValue(initialTask?.date)
+  );
+
   const [visibleMonth, setVisibleMonth] = useState(() => {
-    const selected = parseDate(toDateInputValue(initialTask?.date));
-    return selected
-      ? new Date(selected.getFullYear(), selected.getMonth(), 1)
-      : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const selected = parseDate(
+      toDateInputValue(initialTask?.date)
+    );
+
+    if (selected) {
+      return new Date(
+        selected.getFullYear(),
+        selected.getMonth(),
+        1
+      );
+    }
+
+    const now = new Date();
+
+    return new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1
+    );
   });
+
+  const [todayKey] = useState(() =>
+    formatDateKey(new Date())
+  );
+
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
-  const todayKey = formatDateKey(new Date());
+  const calendarDays = useMemo(
+    () => getCalendarDays(visibleMonth),
+    [visibleMonth]
+  );
 
   const changeMonth = (step) => {
     setVisibleMonth((current) =>
-      new Date(current.getFullYear(), current.getMonth() + step, 1)
+      new Date(
+        current.getFullYear(),
+        current.getMonth() + step,
+        1
+      )
     );
   };
 
-  const selectDate = (day) => setDate(formatDateKey(day));
+  const selectDate = (day) => {
+    setDate(formatDateKey(day));
+  };
 
   const closeForm = () => {
     if (isModal) {
@@ -101,11 +185,17 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
     setError("");
 
     if (name.trim().length < 2) {
-      setError("Название задачи должно содержать не менее 2 символов.");
+      setError(
+        "Название задачи должно содержать не менее 2 символов."
+      );
       return;
     }
 
-    if (!topic || !statuses.includes(status) || !topics.includes(topic)) {
+    if (
+      !topic ||
+      !statuses.includes(status) ||
+      !topics.includes(topic)
+    ) {
       setError("Проверьте категорию и статус задачи.");
       return;
     }
@@ -122,7 +212,12 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
         topic,
         status,
         date: parsed
-          ? new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 12).toISOString()
+          ? new Date(
+              parsed.getFullYear(),
+              parsed.getMonth(),
+              parsed.getDate(),
+              12
+            ).toISOString()
           : new Date().toISOString(),
       });
 
@@ -147,15 +242,23 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
         </button>
 
         <h1>{title || "Создание задачи"}</h1>
-        {taskId && <p className="task-id"><b>ID задачи:</b> {taskId}</p>}
+
+        {taskId && (
+          <p className="task-id">
+            <b>ID задачи:</b> {taskId}
+          </p>
+        )}
 
         <div className="task-main">
           <div className="task-fields">
             <label>
               Название задачи
+
               <input
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                onChange={(event) =>
+                  setName(event.target.value)
+                }
                 placeholder="Введите название задачи"
                 minLength={2}
                 required
@@ -164,9 +267,12 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
 
             <label>
               Описание задачи
+
               <textarea
                 value={description}
-                onChange={(event) => setDescription(event.target.value)}
+                onChange={(event) =>
+                  setDescription(event.target.value)
+                }
                 placeholder="Введите описание задачи"
                 rows={7}
               />
@@ -176,21 +282,42 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
           <TaskCalendar>
             <div className="calendar-heading">
               <span>Даты</span>
+
               <div className="month-controls">
-                <button type="button" aria-label="Предыдущий месяц" onClick={() => changeMonth(-1)}>‹</button>
-                <strong>{monthNames[visibleMonth.getMonth()]} {visibleMonth.getFullYear()}</strong>
-                <button type="button" aria-label="Следующий месяц" onClick={() => changeMonth(1)}>›</button>
+                <button
+                  type="button"
+                  aria-label="Предыдущий месяц"
+                  onClick={() => changeMonth(-1)}
+                >
+                  ‹
+                </button>
+
+                <strong>
+                  {monthNames[visibleMonth.getMonth()]}{" "}
+                  {visibleMonth.getFullYear()}
+                </strong>
+
+                <button
+                  type="button"
+                  aria-label="Следующий месяц"
+                  onClick={() => changeMonth(1)}
+                >
+                  ›
+                </button>
               </div>
             </div>
 
             <div className="calendar-grid weekdays">
-              {weekDays.map((day) => <span key={day}>{day}</span>)}
+              {weekDays.map((day) => (
+                <span key={day}>{day}</span>
+              ))}
             </div>
 
             <div className="calendar-grid days">
               {calendarDays.map((day) => {
                 const key = formatDateKey(day);
-                const outsideMonth = day.getMonth() !== visibleMonth.getMonth();
+                const outsideMonth =
+                  day.getMonth() !== visibleMonth.getMonth();
                 const selected = key === date;
                 const today = key === todayKey;
 
@@ -202,7 +329,9 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
                       outsideMonth ? "outside" : "",
                       selected ? "selected" : "",
                       today ? "today" : "",
-                    ].filter(Boolean).join(" ")}
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                     onClick={() => selectDate(day)}
                     aria-pressed={selected}
                     aria-label={day.toLocaleDateString("ru-RU")}
@@ -213,18 +342,23 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
               })}
             </div>
 
-            <p className="selected-date">{formatSelectedDate(date)}</p>
+            <p className="selected-date">
+              {formatSelectedDate(date)}
+            </p>
           </TaskCalendar>
         </div>
 
         <fieldset className="topic-picker">
           <legend>Категория</legend>
+
           <div className="topic-options">
             {topics.map((item, index) => (
               <button
                 key={item}
                 type="button"
-                className={`topic-chip ${topic === item ? "active" : ""} topic-${index}`}
+                className={`topic-chip ${
+                  topic === item ? "active" : ""
+                } topic-${index}`}
                 onClick={() => setTopic(item)}
                 aria-pressed={topic === item}
               >
@@ -234,7 +368,11 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
           </div>
         </fieldset>
 
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
 
         <TaskActions>
           <button type="submit" disabled={isSubmitting}>
@@ -244,7 +382,12 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
                 ? "Сохранить"
                 : "Создать задачу"}
           </button>
-          <button type="button" className="secondary" onClick={closeForm}>
+
+          <button
+            type="button"
+            className="secondary"
+            onClick={closeForm}
+          >
             Отмена
           </button>
         </TaskActions>
@@ -252,5 +395,7 @@ export default function TaskFormPage({ initialTask, onSave, title, taskId }) {
     </TaskOverlay>
   );
 
-  return isModal ? content : <PageLayout>{content}</PageLayout>;
+  return isModal
+    ? content
+    : <PageLayout>{content}</PageLayout>;
 }
