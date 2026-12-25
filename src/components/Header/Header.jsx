@@ -1,7 +1,7 @@
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useThemeMode } from "../../context/ThemeContext";
 
 import {
   HeaderRoot,
@@ -24,21 +24,11 @@ import {
 
 function Header() {
   const [isVisible, setIsVisible] = useState(false);
-
-  const [isDark, setIsDark] = useState(
-    () => localStorage.getItem("theme") === "dark"
-  );
-
+  const { isDark, setIsDark } = useThemeMode();
   const { user } = useAuth();
 
   const navigate = useNavigate();
   const location = useLocation();
-
-  useEffect(() => {
-    document.body.classList.toggle("dark-theme", isDark);
-
-    localStorage.setItem("theme", isDark ? "dark" : "light");
-  }, [isDark]);
 
   const handleLogout = () => {
     setIsVisible(false);
@@ -91,9 +81,7 @@ function Header() {
                   <ThemeSwitch
                     type="checkbox"
                     checked={isDark}
-                    onChange={(event) =>
-                      setIsDark(event.target.checked)
-                    }
+                    onChange={(event) => setIsDark(event.target.checked)}
                     aria-label="Переключить тёмную тему"
                   />
                 </ThemeRow>
