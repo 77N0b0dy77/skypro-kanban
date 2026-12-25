@@ -4,17 +4,40 @@ import { TOKEN_KEY, USER_KEY } from "./http";
 const API_URL = "https://wedev-api.sky.pro/api";
 
 async function authRequest(endpoint, body) {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  let response;
 
-  const data = await response.json();
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(
+      "Не удалось связаться с сервером. Проверьте подключение к интернету."
+    );
+  }
+
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch {
+    // Сервер мог вернуть пустой ответ или не JSON.
+  }
 
   if (!response.ok) {
     throw new Error(
-      data?.message || data?.error || "Ошибка авторизации"
+      data?.message ||
+      data?.error ||
+      "Не удалось выполнить запрос. Попробуйте ещё раз."
     );
+  }
+
+  if (!data?.user) {
+    throw new Error("Сервер не вернул данные пользователя.");
   }
 
   return data.user;

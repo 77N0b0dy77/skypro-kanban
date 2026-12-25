@@ -181,53 +181,59 @@ export default function TaskFormPage({
   };
 
   const submit = async (event) => {
-    event.preventDefault();
-    setError("");
+  event.preventDefault();
+  setError("");
 
-    if (name.trim().length < 2) {
-      setError(
-        "Название задачи должно содержать не менее 2 символов."
-      );
-      return;
-    }
+  const trimmedName = name.trim();
+  const trimmedDescription = description.trim();
 
-    if (
-      !topic ||
-      !statuses.includes(status) ||
-      !topics.includes(topic)
-    ) {
-      setError("Проверьте категорию и статус задачи.");
-      return;
-    }
+  if (!trimmedName || !trimmedDescription) {
+    setError("Заполните название и описание задачи.");
+    return;
+  }
 
-    setIsSubmitting(true);
+  if (trimmedName.length < 2) {
+    setError("Название задачи должно содержать не менее 2 символов.");
+    return;
+  }
 
-    try {
-      const chosenDate = date || todayKey;
-      const parsed = parseDate(chosenDate);
+  if (
+    !topic ||
+    !statuses.includes(status) ||
+    !topics.includes(topic)
+  ) {
+    setError("Проверьте категорию и статус задачи.");
+    return;
+  }
 
-      await onSave({
-        title: name.trim(),
-        description: description.trim(),
-        topic,
-        status,
-        date: parsed
-          ? new Date(
-              parsed.getFullYear(),
-              parsed.getMonth(),
-              parsed.getDate(),
-              12
-            ).toISOString()
-          : new Date().toISOString(),
-      });
+  setIsSubmitting(true);
 
-      closeForm();
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  try {
+    const chosenDate = date || todayKey;
+    const parsed = parseDate(chosenDate);
+
+    await onSave({
+      title: trimmedName,
+      description: trimmedDescription,
+      topic,
+      status,
+      date: parsed
+        ? new Date(
+            parsed.getFullYear(),
+            parsed.getMonth(),
+            parsed.getDate(),
+            12
+          ).toISOString()
+        : new Date().toISOString(),
+    });
+
+    closeForm();
+  } catch (requestError) {
+    setError(getApiError(requestError));
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   const content = (
     <TaskOverlay>
