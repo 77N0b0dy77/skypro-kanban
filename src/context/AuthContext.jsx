@@ -1,3 +1,4 @@
+
 /* eslint-disable react/only-export-components */
 import { createContext, useContext, useState } from "react";
 import {
@@ -42,8 +43,6 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     isAuth: Boolean(user),
-    isAuthenticated: Boolean(user),
-    isAuthReady: true,
     login,
     register,
     logout,

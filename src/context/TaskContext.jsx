@@ -38,24 +38,29 @@ export function TaskProvider({ children }) {
   });
 
   const [loadedUser, setLoadedUser] = useState(null);
-  const [loadingAction, setLoadingAction] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [errorState, setErrorState] = useState(null);
 
   const tasks =
-    user && tasksState.user === user ? tasksState.data : [];
+    user && tasksState.user === user
+      ? tasksState.data
+      : [];
 
   const error =
     user && errorState?.user === user
       ? errorState.message
       : null;
 
-  const isLoading =
-    (Boolean(user) && loadedUser !== user) || loadingAction;
-
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
 
     let isMounted = true;
+
+    setIsLoading(true);
+    setErrorState(null);
 
     getTasks()
       .then((data) => {
@@ -74,6 +79,7 @@ export function TaskProvider({ children }) {
       .finally(() => {
         if (isMounted) {
           setLoadedUser(user);
+          setIsLoading(false);
         }
       });
 
@@ -85,89 +91,89 @@ export function TaskProvider({ children }) {
   const refreshTasks = useCallback(async () => {
     if (!user) return [];
 
-    setLoadingAction(true);
+    setIsLoading(true);
     setErrorState(null);
 
     try {
       const data = await getTasks();
+
       setTasksState({ user, data });
       setLoadedUser(user);
+
       return data;
     } catch (err) {
       setErrorState({
         user,
         message: err.message || "Не удалось загрузить задачи",
       });
-      setLoadedUser(user);
+
       throw err;
     } finally {
-      setLoadingAction(false);
+      setIsLoading(false);
     }
   }, [user]);
 
   const createTask = async (taskData) => {
-    setLoadingAction(true);
     setErrorState(null);
 
     try {
       const data = await createTaskApi(taskData);
       setTasksState({ user, data });
+
       return data;
     } catch (err) {
       setErrorState({
         user,
         message: err.message || "Не удалось создать задачу",
       });
+
       throw err;
-    } finally {
-      setLoadingAction(false);
     }
   };
 
   const updateTask = async (id, taskData) => {
-    setLoadingAction(true);
     setErrorState(null);
 
     try {
       const data = await updateTaskApi(id, taskData);
       setTasksState({ user, data });
+
       return data;
     } catch (err) {
       setErrorState({
         user,
         message: err.message || "Не удалось обновить задачу",
       });
+
       throw err;
-    } finally {
-      setLoadingAction(false);
     }
   };
 
   const deleteTask = async (id) => {
-    setLoadingAction(true);
     setErrorState(null);
 
     try {
       const data = await deleteTaskApi(id);
       setTasksState({ user, data });
+
       return data;
     } catch (err) {
       setErrorState({
         user,
         message: err.message || "Не удалось удалить задачу",
       });
+
       throw err;
-    } finally {
-      setLoadingAction(false);
     }
   };
 
   const value = {
     tasks,
-    isLoading,
+    isLoading: Boolean(user) && loadedUser !== user
+      ? true
+      : isLoading,
     error,
     createTask,
-    addTask: createTask,
     updateTask,
     deleteTask,
     refreshTasks,

@@ -1,7 +1,14 @@
+
 import TaskFormPage from "./TaskFormPage";
 import { useTasks } from "../context/TaskContext";
 
 export default function NewTaskPage() {
-  const { addTask } = useTasks();
-  return <TaskFormPage title="Создание задачи" onSave={addTask} />;
+  const { createTask } = useTasks();
+
+  return (
+    <TaskFormPage
+      onSave={createTask}
+      title="Создание задачи"
+    />
+  );
 }
