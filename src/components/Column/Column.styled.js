@@ -6,7 +6,6 @@ export const ColumnRoot = styled.section`
   width: 20%;
   min-width: 0;
   margin: 0;
-  display: block;
 
   @media screen and (max-width: 768px) {
     width: 100%;
@@ -26,10 +25,18 @@ export const ColumnTitle = styled.h2`
 
 export const CardsList = styled.div`
   width: 100%;
+  min-height: 100px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   position: relative;
+  padding: 4px;
+  border: 2px dashed
+    ${({ $isOver }) => ($isOver ? "var(--accent, #565eef)" : "transparent")};
+  border-radius: 12px;
+  background: ${({ $isOver }) =>
+    $isOver ? "rgba(86, 94, 239, 0.06)" : "transparent"};
+  transition: background 0.2s ease, border-color 0.2s ease;
 
   @media screen and (max-width: 768px) {
     overflow: visible;

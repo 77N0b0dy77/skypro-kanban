@@ -10,7 +10,7 @@ import {
   CardBody,
   CardTitle,
   CardDate,
-  CalendarIcon
+  CalendarIcon,
 } from "./Card.styled";
 
 const topicColors = {
@@ -19,7 +19,7 @@ const topicColors = {
   "Web Design": "orange",
 };
 
-function Card({ id, topic, title, date }) {
+function Card({ id, topic, title, date, onDragStart, onDragEnd, isDragging }) {
   const location = useLocation();
   const color = topicColors[topic] || "gray";
 
@@ -38,7 +38,12 @@ function Card({ id, topic, title, date }) {
     : "";
 
   return (
-    <CardItem>
+    <CardItem
+      draggable
+      onDragStart={(event) => onDragStart(event, id)}
+      onDragEnd={onDragEnd}
+      $isDragging={isDragging}
+    >
       <CardSurface>
         <CardTop>
           <Topic $color={color}>{topic}</Topic>
@@ -48,6 +53,7 @@ function Card({ id, topic, title, date }) {
             to={`/card/${id}`}
             state={taskLinkState}
             aria-label={`Открыть задачу: ${title}`}
+            draggable={false}
           >
             <MoreDot />
             <MoreDot />
@@ -56,7 +62,7 @@ function Card({ id, topic, title, date }) {
         </CardTop>
 
         <CardBody>
-          <Link to={`/card/${id}`} state={taskLinkState}>
+          <Link to={`/card/${id}`} state={taskLinkState} draggable={false}>
             <CardTitle>{title}</CardTitle>
           </Link>
 
@@ -65,7 +71,6 @@ function Card({ id, topic, title, date }) {
               <rect x="1.2" y="2" width="10.6" height="9.7" rx="1.2" />
               <path d="M1.2 4.1h10.6M3.3 1.2v1.6M9.7 1.2v1.6" />
             </CalendarIcon>
-
             <span>{formattedDate}</span>
           </CardDate>
         </CardBody>
