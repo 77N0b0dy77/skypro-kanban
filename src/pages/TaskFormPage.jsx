@@ -39,6 +39,7 @@ const monthNames = [
 const FormCard = styled(TaskCard)`
   width: 630px;
   max-width: 630px;
+  height: 596px;
   min-height: 596px;
   box-sizing: border-box;
   padding: 40px 30px 48px;
@@ -46,21 +47,43 @@ const FormCard = styled(TaskCard)`
   border-radius: 10px;
   background: #FFFFFF;
 
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  /* Создание: без вертикальной прокрутки */
+  &.create-mode {
+    overflow: hidden;
+  }
+
+  &.create-mode ${TaskActions} {
+    margin-top: 0;
+  }
+
+  &.create-mode ${CreateTaskButton} {
+    margin-top: 0;
+  }
+
   h1 {
     width: 570px;
+    height: 23px;
+    flex: 0 0 23px;
     margin: 0;
     color: #000000;
     font-family: Roboto, sans-serif;
     font-size: 20px;
     font-weight: 600;
     line-height: 100%;
+    letter-spacing: 0;
   }
 
   .task-main {
     display: grid;
     grid-template-columns: 370px 168px;
-    gap: 32px;
-    width: 570px;
+    column-gap: 21px;
+    width: 559px;
+    height: 335px;
+    flex: 0 0 335px;
   }
 
   .task-fields {
@@ -68,6 +91,7 @@ const FormCard = styled(TaskCard)`
     flex-direction: column;
     gap: 20px;
     width: 370px;
+    height: 335px;
   }
 
   label {
@@ -79,6 +103,17 @@ const FormCard = styled(TaskCard)`
     font-size: 14px;
     font-weight: 600;
     line-height: 100%;
+    letter-spacing: 0;
+  }
+
+  .task-fields label:first-child {
+    height: 85px;
+    flex: 0 0 85px;
+    gap: 20px;
+  }
+
+  .task-fields label:last-child {
+    gap: 14px;
   }
 
   input,
@@ -93,10 +128,12 @@ const FormCard = styled(TaskCard)`
     font-family: Roboto, sans-serif;
     font-size: 14px;
     font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
   input {
     height: 49px;
+    flex: 0 0 49px;
     line-height: 150%;
   }
 
@@ -104,18 +141,23 @@ const FormCard = styled(TaskCard)`
     height: 200px;
     min-height: 200px;
     resize: none;
-    line-height: 100%;
+    line-height: 150%;
   }
 
   input::placeholder,
   textarea::placeholder {
     color: #94A6BE;
+    opacity: 1;
   }
 
+  /* Категории */
+
   .topic-picker {
+    box-sizing: border-box;
     width: 570px;
     height: 60px;
-    margin: 20px 0 0;
+    flex: 0 0 60px;
+    margin: 0;
     padding: 0;
     border: 0;
     display: flex;
@@ -129,14 +171,17 @@ const FormCard = styled(TaskCard)`
     font-size: 14px;
     font-weight: 600;
     line-height: 100%;
+    letter-spacing: 0;
+    padding-bottom: 14px;
   }
 
   .topic-options {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 7px;
+    width: 341px;
+    height: 30px;
   }
-
-  /* Категории */
 
   .topic-chip,
   .edit-topic {
@@ -157,10 +202,11 @@ const FormCard = styled(TaskCard)`
     white-space: nowrap;
   }
 
-  .topic-chip {
-    cursor: pointer;
-    opacity: 1;
-  }
+.topic-chip {
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
 
   .topic-0 {
     width: 115px;
@@ -180,9 +226,9 @@ const FormCard = styled(TaskCard)`
     color: #9A48F1;
   }
 
-  .topic-chip.active {
-    opacity: 1;
-  }
+.topic-chip.active {
+  opacity: 1;
+}
 
   /* Строка названия и категории */
 
@@ -207,17 +253,9 @@ const FormCard = styled(TaskCard)`
     flex: 0 0 auto;
   }
 
-  .edit-topic.topic-0 {
-    width: 115px;
-  }
-
-  .edit-topic.topic-1 {
-    width: 98px;
-  }
-
-  .edit-topic.topic-2 {
-    width: 114px;
-  }
+  .edit-topic.topic-0 { width: 115px; }
+  .edit-topic.topic-1 { width: 98px; }
+  .edit-topic.topic-2 { width: 114px; }
 
   /* Статус */
 
@@ -316,7 +354,7 @@ const FormCard = styled(TaskCard)`
     font-size: 12px;
   }
 
-  /* Редактирование: строго 630 × 492 */
+  /* Редактирование: 630 × 492 */
 
   &.edit-mode {
     width: 630px;
@@ -397,14 +435,21 @@ const FormCard = styled(TaskCard)`
     }
 
     .task-main {
-      grid-template-columns: 1fr;
+      width: 100%;
       height: auto;
+      flex: 0 0 auto;
+      grid-template-columns: 1fr;
     }
 
     .task-fields,
     input,
     textarea {
       width: 100%;
+    }
+
+    .topic-options {
+      max-width: 100%;
+      flex-wrap: wrap;
     }
 
     .status-options {
@@ -423,6 +468,11 @@ const FormCard = styled(TaskCard)`
       width: auto;
       flex-wrap: wrap;
       height: auto;
+    }
+
+    /* На мобильных в создании тоже без прокрутки */
+    &.create-mode {
+      overflow: hidden;
     }
 
     &.edit-mode {
