@@ -1,42 +1,96 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import initialCards from "../../data";
+import { useAuth } from "./AuthContext";
+import * as tasksApi from "../../services/tasks";
+import { getApiError } from "../../services/http";
 
 const TasksContext = createContext(null);
-const STORAGE_KEY = "skypro-kanban-tasks";
 
 export function TasksProvider({ children }) {
-  const [tasks, setTasks] = useState(() => {
+  const { isAuth, isAuthReady, logout } = useAuth();
+  const [tasks, setTasks] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const refreshTasks = async () => {
+    setIsLoading(true);
+    setError("");
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : initialCards;
-    } catch {
-      return initialCards;
+      const serverTasks = await tasksApi.getTasks();
+      setTasks(serverTasks);
+      return serverTasks;
+    } catch (requestError) {
+      const message = getApiError(requestError);
+      setError(message);
+      if (requestError?.response?.status === 401) logout();
+      throw requestError;
+    } finally {
+      setIsLoading(false);
     }
-  });
+  };
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  }, [tasks]);
+    let active = true;
+    if (!isAuthReady) return undefined;
+    if (!isAuth) {
+      setTasks([]);
+      setError("");
+      setIsLoading(false);
+      return undefined;
+    }
 
-  const addTask = (task) => {
-    const newTask = { ...task, id: Date.now(), status: task.status || "Без статуса" };
-    setTasks((current) => [...current, newTask]);
-    return newTask;
+    setIsLoading(true);
+    setError("");
+    tasksApi.getTasks()
+      .then((serverTasks) => { if (active) setTasks(serverTasks); })
+      .catch((requestError) => {
+        if (!active) return;
+        setError(getApiError(requestError));
+        if (requestError?.response?.status === 401) logout();
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+
+    return () => { active = false; };
+  }, [isAuth, isAuthReady, logout]);
+
+  const addTask = async (task) => {
+    try {
+      const updatedTasks = await tasksApi.createTask(task);
+      setTasks(updatedTasks);
+      setError("");
+      return updatedTasks;
+    } catch (requestError) {
+      setError(getApiError(requestError));
+      throw requestError;
+    }
   };
 
-  const updateTask = (id, changes) => {
-    setTasks((current) => current.map((task) =>
-      String(task.id) === String(id) ? { ...task, ...changes } : task
-    ));
+  const updateTask = async (id, changes) => {
+    try {
+      const updatedTasks = await tasksApi.updateTask(id, changes);
+      setTasks(updatedTasks);
+      setError("");
+      return updatedTasks;
+    } catch (requestError) {
+      setError(getApiError(requestError));
+      throw requestError;
+    }
   };
 
-  const deleteTask = (id) => {
-    setTasks((current) => current.filter((task) => String(task.id) !== String(id)));
+  const deleteTask = async (id) => {
+    try {
+      const updatedTasks = await tasksApi.deleteTask(id);
+      setTasks(updatedTasks);
+      setError("");
+      return updatedTasks;
+    } catch (requestError) {
+      setError(getApiError(requestError));
+      throw requestError;
+    }
   };
 
   const value = useMemo(
-    () => ({ tasks, addTask, updateTask, deleteTask }),
-    [tasks]
+    () => ({ tasks, isLoading, error, refreshTasks, addTask, updateTask, deleteTask }),
+    [tasks, isLoading, error]
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { getApiError } from "../../services/http";
 import { AuthScreen, AuthCard } from "./AuthPages.styled";
 
 export default function SignInPage() {
@@ -10,15 +11,25 @@ export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      setError("Заполните электронную почту и пароль.");
+    setError("");
+    const normalizedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || !password) {
+      setError("Введите корректную электронную почту и пароль.");
       return;
     }
-    login({ email: email.trim() });
-    navigate(location.state?.from?.pathname || "/", { replace: true });
+    setIsSubmitting(true);
+    try {
+      await login({ login: normalizedEmail, password });
+      navigate(location.state?.from?.pathname || "/", { replace: true });
+    } catch (requestError) {
+      setError(getApiError(requestError));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -26,11 +37,11 @@ export default function SignInPage() {
       <AuthCard onSubmit={handleSubmit}>
         <h1>Вход</h1>
         <input type="email" placeholder="Электронная почта" value={email}
-          onChange={(e) => setEmail(e.target.value)} required />
+          onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
         <input type="password" placeholder="Пароль" value={password}
-          onChange={(e) => setPassword(e.target.value)} required />
-        {error && <p className="error">{error}</p>}
-        <button type="submit">Войти</button>
+          onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        {error && <p className="error" role="alert">{error}</p>}
+        <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Входим..." : "Войти"}</button>
         <Link to="/register">Зарегистрироваться</Link>
       </AuthCard>
     </AuthScreen>

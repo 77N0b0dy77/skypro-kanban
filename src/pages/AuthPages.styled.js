@@ -20,11 +20,12 @@ export const AuthCard = styled.form`
   border-radius: 10px;
   box-shadow: 0 4px 67px -12px rgba(0,0,0,.13);
   h1 { margin: 0 0 12px; font-size: 20px; text-align: center; }
-  input {
+  input, textarea, select {
     width: 100%;
     padding: 12px 14px;
     border: 1px solid rgba(148,166,190,.5);
     border-radius: 8px;
+    font: inherit;
     font-size: 14px;
   }
   button {
@@ -33,7 +34,9 @@ export const AuthCard = styled.form`
     border-radius: 4px;
     color: #fff;
     background: #565eef;
+    cursor: pointer;
   }
+  button:disabled { opacity: .65; cursor: wait; }
   a { color: #565eef; text-align: center; font-size: 14px; }
   .error { color: #c62828; font-size: 13px; }
 `;

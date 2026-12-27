@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { clearAuth, getStoredUser, loginUser, registerUser } from "../../services/auth";
 
 const AuthContext = createContext(null);
-const STORAGE_KEY = "skypro-kanban-user";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -9,38 +9,36 @@ export function AuthProvider({ children }) {
   const [isAuthReady, setIsAuthReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const savedUser = localStorage.getItem(STORAGE_KEY);
-      if (savedUser) {
-        const parsedUser = JSON.parse(savedUser);
-        if (parsedUser && parsedUser.email) {
-          setUser(parsedUser);
-          setIsAuth(true);
-        }
-      }
-    } catch {
-      localStorage.removeItem(STORAGE_KEY);
-    } finally {
-      setIsAuthReady(true);
+    const storedUser = getStoredUser();
+    if (storedUser) {
+      setUser(storedUser);
+      setIsAuth(true);
     }
+    setIsAuthReady(true);
   }, []);
 
-  const login = ({ name, email }) => {
-    const nextUser = { name: name?.trim() || email.split("@")[0], email };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-    setUser(nextUser);
+  const login = async (credentials) => {
+    const authenticatedUser = await loginUser(credentials);
+    setUser(authenticatedUser);
     setIsAuth(true);
-    return nextUser;
+    return authenticatedUser;
+  };
+
+  const register = async (credentials) => {
+    const registeredUser = await registerUser(credentials);
+    setUser(registeredUser);
+    setIsAuth(true);
+    return registeredUser;
   };
 
   const logout = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    clearAuth();
     setUser(null);
     setIsAuth(false);
   };
 
   const value = useMemo(
-    () => ({ user, isAuth, isAuthReady, login, logout }),
+    () => ({ user, isAuth, isAuthReady, login, register, logout }),
     [user, isAuth, isAuthReady]
   );
 
