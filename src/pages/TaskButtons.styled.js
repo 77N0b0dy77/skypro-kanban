@@ -24,6 +24,7 @@ const sharedButtonStyle = `
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
+  margin-top: 0px;
 
   &:hover:not(:disabled),
   &:active:not(:disabled),
