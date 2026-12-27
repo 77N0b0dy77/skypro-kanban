@@ -1,4 +1,3 @@
-
 import { createGlobalStyle } from "styled-components";
 
 const GlobalStyle = createGlobalStyle`
@@ -13,9 +12,20 @@ const GlobalStyle = createGlobalStyle`
   }
 
   body {
+    --text: ${({ theme }) => theme.colors.text};
+    --text-h: ${({ theme }) => theme.colors.textHeading};
+    --muted: ${({ theme }) => theme.colors.muted};
+    --bg: ${({ theme }) => theme.colors.background};
+    --surface: ${({ theme }) => theme.colors.surface};
+    --border: ${({ theme }) => theme.colors.border};
+    --accent: ${({ theme }) => theme.colors.accent};
+    --accent-hover: ${({ theme }) => theme.colors.accentHover};
+    --column-bg: ${({ theme }) => theme.colors.columnBackground};
+    --shadow: ${({ theme }) => theme.colors.shadow};
+
     font-family: "Roboto", Arial, Helvetica, sans-serif;
-    color: var(--text, #20202c);
-    background: var(--bg, #eaebf0);
+    color: var(--text);
+    background: var(--bg);
     -webkit-font-smoothing: antialiased;
     transition: background .2s ease, color .2s ease;
   }
@@ -36,7 +46,7 @@ const GlobalStyle = createGlobalStyle`
     width: 100%;
     min-height: 100vh;
     overflow: hidden;
-    background: var(--bg, #eaebf0);
+    background: var(--bg);
     transition: background .2s ease;
   }
 
@@ -47,26 +57,7 @@ const GlobalStyle = createGlobalStyle`
     padding: 0 30px;
   }
 
-  /* Светлая тема */
-  body:not(.dark-theme) {
-    --text: #20202c;
-    --text-h: #20202c;
-    --muted: #94a6be;
-    --bg: #eaebf0;
-    --surface: #ffffff;
-  }
-
-  /* =========================
-     ТЁМНАЯ ТЕМА
-  ========================= */
-
   body.dark-theme {
-    --text: #e8eaf0;
-    --text-h: #f3f5f9;
-    --muted: #a6adbb;
-    --bg: #15151c;
-    --surface: #20202b;
-
     background: #15151c;
     color: #e8eaf0;
   }
@@ -81,7 +72,6 @@ const GlobalStyle = createGlobalStyle`
     background: #20202b;
   }
 
-  /* Карточки задач */
   body.dark-theme article {
     color: #e8eaf0;
   }
@@ -91,10 +81,6 @@ const GlobalStyle = createGlobalStyle`
   body.dark-theme article span {
     color: inherit;
   }
-
-  /* =========================
-     ОКНО ПРОСМОТРА ЗАДАЧИ
-  ========================= */
 
   body.dark-theme .pop-browse__block,
   body.dark-theme .pop-browse__content {
@@ -111,10 +97,6 @@ const GlobalStyle = createGlobalStyle`
     color: #f3f5f9 !important;
   }
 
-  /* =========================
-     ОКНО СОЗДАНИЯ ЗАДАЧИ
-  ========================= */
-
   body.dark-theme .pop-new-card__block,
   body.dark-theme .pop-new-card__content {
     background-color: #20202b !important;
@@ -128,10 +110,6 @@ const GlobalStyle = createGlobalStyle`
   body.dark-theme .pop-new-card__content .subttl {
     color: #f3f5f9 !important;
   }
-
-  /* =========================
-     ПОЛЯ ВВОДА
-  ========================= */
 
   body.dark-theme .pop-new-card input,
   body.dark-theme .pop-new-card textarea,
@@ -150,10 +128,6 @@ const GlobalStyle = createGlobalStyle`
   body.dark-theme .pop-browse textarea::placeholder {
     color: #929aaa !important;
   }
-
-  /* =========================
-     КАЛЕНДАРЬ
-  ========================= */
 
   body.dark-theme .calendar {
     color: #f3f5f9 !important;
@@ -201,28 +175,16 @@ const GlobalStyle = createGlobalStyle`
     fill: #f3f5f9;
   }
 
-  /* =========================
-     КНОПКИ ОКОН
-  ========================= */
-
   body.dark-theme .pop-new-card button,
   body.dark-theme .pop-browse button {
     color: #f3f5f9;
   }
-
-  /* =========================
-     ОБЩИЕ ПОВЕРХНОСТИ
-  ========================= */
 
   body.dark-theme [data-theme-surface="true"] {
     background: #20202b;
     color: #e8eaf0;
     border-color: #383846;
   }
-
-  /* =========================
-     АДАПТИВНОСТЬ
-  ========================= */
 
   @media (max-width: 768px) {
     .container {
