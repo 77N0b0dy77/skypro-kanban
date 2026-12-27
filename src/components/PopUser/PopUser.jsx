@@ -1,26 +1,18 @@
+import {
+  UserPopup, UserName, UserMail, ThemeRow, ThemeSwitch, LogoutButton
+} from "./PopUser.styled";
+
 function PopUser() {
   return (
-    <div className="header__pop-user-set pop-user-set" id="user-set-target">
-
-      <p className="pop-user-set__name">Ivan Ivanov</p>
-
-      <p className="pop-user-set__mail">
-        ivan.ivanov@gmail.com
-      </p>
-
-      <div className="pop-user-set__theme">
-        <p>Темная тема</p>
-        <input
-          type="checkbox"
-          className="checkbox"
-          name="checkbox"
-        />
-      </div>
-
-      <button type="button" className="_hover03">
-        <a href="#popExit">Выйти</a>
-      </button>
-    </div>
+    <UserPopup>
+      <UserName>Ivan Ivanov</UserName>
+      <UserMail>ivan.ivanov@gmail.com</UserMail>
+      <ThemeRow>
+        <span>Темная тема</span>
+        <ThemeSwitch type="checkbox" name="theme" aria-label="Темная тема" />
+      </ThemeRow>
+      <LogoutButton type="button" as="a" href="#popExit">Выйти</LogoutButton>
+    </UserPopup>
   );
 }
 
