@@ -3,20 +3,20 @@ import styled, { css } from "styled-components";
 
 const topicPalette = {
   green: css`
-    background: #B4FDD1;
-    color: #06B16E;
+    background: #b4fdd1;
+    color: #06b16e;
   `,
   purple: css`
-    background: #E9D4FF;
-    color: #9A48F1;
+    background: #e9d4ff;
+    color: #9a48f1;
   `,
   orange: css`
-    background: #FFE4C2;
-    color: #FF6D00;
+    background: #ffe4c2;
+    color: #ff6d00;
   `,
   gray: css`
-    background: #94A6BE;
-    color: #FFFFFF;
+    background: #94a6be;
+    color: #fff;
   `,
 };
 
@@ -36,28 +36,33 @@ export const CardItem = styled.article`
       opacity: 1;
     }
   }
-
-  @media screen and (max-width: 1200px) {
-    width: 230px;
-    flex: 0 0 230px;
-  }
 `;
 
+
 export const CardSurface = styled.div`
-  width: 220px;
-  height: 130px;
-  background: #FFFFFF;
+  width: 100%;
+  min-height: 130px;
+  background: #fff;
+  border: 1px solid #e5e8ef;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: stretch;
   padding: 15px 13px 19px;
+  box-shadow: var(--shadow);
+  transition: background .2s ease, border-color .2s ease;
+
+  body.dark-theme & {
+    background: #292e39;
+    border-color: #383846;
+  }
 `;
+
 
 export const CardTop = styled.div`
   width: 100%;
-  height: 20px;
+  min-height: 20px;
   flex: 0 0 20px;
   margin-bottom: 12px;
   display: flex;
@@ -90,7 +95,7 @@ export const MoreLink = styled.a`
   padding: 2px;
 
   &:hover {
-    background: #EAEEF6;
+    background: var(--column-bg, #eaebf0);
     border-radius: 4px;
   }
 `;
@@ -99,12 +104,12 @@ export const MoreDot = styled.span`
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #94A6BE;
+  background: var(--muted, #94a6be);
 `;
 
 export const CardBody = styled.div`
   width: 100%;
-  height: 64px;
+  min-height: 64px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -116,28 +121,35 @@ export const CardBody = styled.div`
   }
 `;
 
+
 export const CardTitle = styled.h3`
   margin: 0 0 10px;
-  color: #000000;
+  color: var(--text-h, #20202c);
   font-size: 14px;
   line-height: 18px;
   font-weight: 500;
   overflow-wrap: anywhere;
+  transition: color .2s ease;
+
+  body.dark-theme & {
+    color: #f3f5f9;
+  }
 
   &:hover {
-    color: #565EEF;
+    color: var(--accent, #565eef);
   }
 `;
+
 
 export const CardDate = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
-  color: #94A6BE;
+  color: var(--muted, #94a6be);
   font-size: 10px;
   line-height: 13px;
-  letter-spacing: 0.2px;
+  letter-spacing: .2px;
 `;
 
 export const CalendarIcon = styled.svg`
@@ -145,8 +157,8 @@ export const CalendarIcon = styled.svg`
   height: 13px;
   flex: 0 0 13px;
   fill: none;
-  stroke: #94A6BE;
-  stroke-width: 0.8;
+  stroke: var(--muted, #94a6be);
+  stroke-width: .8;
   stroke-linecap: round;
   stroke-linejoin: round;
 `;
