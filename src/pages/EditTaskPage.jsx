@@ -1,6 +1,6 @@
 import { Navigate, useParams } from "react-router-dom";
 import TaskFormPage from "./TaskFormPage";
-import { useTasks } from "../context/TasksContext";
+import { useTasks } from "../context/TaskContext";
 
 export default function EditTaskPage() {
   const { id } = useParams();
