@@ -51,7 +51,6 @@ const FormCard = styled(TaskCard)`
   flex-direction: column;
   gap: 20px;
 
-  /* Создание: без вертикальной прокрутки */
   &.create-mode {
     overflow: hidden;
   }
