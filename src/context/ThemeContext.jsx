@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { ThemeProvider } from "styled-components";
 
 const lightTheme = {
@@ -72,7 +79,9 @@ export function AppThemeProvider({ children }) {
 
   return (
     <ThemeModeContext.Provider value={contextValue}>
-      <ThemeProvider theme={theme}>{children}</ThemeProvider>
+      <ThemeProvider theme={theme}>
+        {children}
+      </ThemeProvider>
     </ThemeModeContext.Provider>
   );
 }
@@ -81,7 +90,9 @@ export function useThemeMode() {
   const context = useContext(ThemeModeContext);
 
   if (!context) {
-    throw new Error("useThemeMode должен использоваться внутри AppThemeProvider");
+    throw new Error(
+      "useThemeMode должен использоваться внутри AppThemeProvider"
+    );
   }
 
   return context;
