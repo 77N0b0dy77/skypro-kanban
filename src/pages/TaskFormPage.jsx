@@ -10,6 +10,13 @@ import {
   TaskActions,
   TaskCalendar,
 } from "./AuthPages.styled";
+import {
+  CreateTaskButton,
+  SaveButton,
+  CancelButton,
+  DeleteButton,
+  CloseButton,
+} from "./TaskButtons.styled";
 
 const topics = ["Web Design", "Research", "Copywriting"];
 
@@ -300,63 +307,6 @@ const FormCard = styled(TaskCard)`
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .task-footer button {
-    height: 30px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 14px;
-    border-radius: 4px;
-    font-family: Roboto, sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 10px;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  .save-button {
-    width: 99px;
-    border: 0.7px solid #565EEF;
-    background: #565EEF;
-    color: #FFFFFF;
-  }
-
-  .delete-button {
-    width: 131px;
-    border: 0.7px solid #565EEF;
-    background: #565EEF;
-    color: #FFFFFF;
-  }
-
-  .cancel-button,
-  .close-button {
-    border: 0.7px solid #565EEF;
-    background: transparent;
-    color: #565EEF;
-  }
-
-  .cancel-button { width: 93px; }
-  .close-button { width: 86px; }
-
-  .cancel-button:hover,
-  .cancel-button:active,
-  .cancel-button:focus-visible,
-  .close-button:hover,
-  .close-button:active,
-  .close-button:focus-visible {
-    background: #565EEF;
-    color: #FFFFFF;
-  }
-
-  .task-footer button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
   }
 
   .error {
@@ -895,47 +845,43 @@ export default function TaskFormPage({
         {isEdit ? (
           <div className="task-footer">
             <div className="task-footer-left">
-              <button
-                className="save-button"
+              <SaveButton
                 type="submit"
                 disabled={saving || deleting}
               >
                 {saving ? "Сохраняем..." : "Сохранить"}
-              </button>
+              </SaveButton>
 
-              <button
-                className="cancel-button"
+              <CancelButton
                 type="button"
                 onClick={close}
                 disabled={saving || deleting}
               >
                 Отменить
-              </button>
+              </CancelButton>
 
-              <button
-                className="delete-button"
+              <DeleteButton
                 type="button"
                 onClick={handleDelete}
                 disabled={saving || deleting}
               >
                 {deleting ? "Удаляем..." : "Удалить задачу"}
-              </button>
+              </DeleteButton>
             </div>
 
-            <button
-              className="close-button"
+            <CloseButton
               type="button"
               onClick={close}
               disabled={saving || deleting}
             >
               Закрыть
-            </button>
+            </CloseButton>
           </div>
         ) : (
           <TaskActions>
-            <button type="submit" disabled={saving}>
+            <CreateTaskButton type="submit" disabled={saving}>
               {saving ? "Сохраняем..." : "Создать задачу"}
-            </button>
+            </CreateTaskButton>
           </TaskActions>
         )}
       </FormCard>
