@@ -1,9 +1,4 @@
-
 import { http } from "./http";
-
-function serializeTask(task) {
-  return JSON.stringify(task);
-}
 
 export async function getTasks() {
   const { data } = await http.get("/kanban");
@@ -18,30 +13,15 @@ export async function getTaskById(id) {
 }
 
 export async function createTask(task) {
-  const { data } = await http.post(
-    "/kanban",
-    serializeTask(task),
-    {
-      headers: {
-        "Content-Type": "text/plain",
-      },
-    }
-  );
-
+  const { data } = await http.post("/kanban", task);
   return data.tasks;
 }
 
 export async function updateTask(id, task) {
   const { data } = await http.put(
     `/kanban/${encodeURIComponent(id)}`,
-    serializeTask(task),
-    {
-      headers: {
-        "Content-Type": "text/plain",
-      },
-    }
+    task
   );
-
   return data.tasks;
 }
 
