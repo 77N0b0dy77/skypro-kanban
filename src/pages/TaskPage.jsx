@@ -1,4 +1,5 @@
-import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
 import styled from "styled-components";
 import PageLayout from "../components/PageLayout";
@@ -10,6 +11,11 @@ import {
   ViewTaskCard,
   TaskCalendar,
 } from "./AuthPages.styled";
+import {
+  EditTaskButton,
+  DeleteButton,
+  CloseButton,
+} from "./TaskButtons.styled";
 
 const ViewCard = styled(ViewTaskCard)`
   box-sizing: border-box;
@@ -153,86 +159,12 @@ const ViewCard = styled(ViewTaskCard)`
     font-size: 13px;
   }
 
-  .edit-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: 176px;
-    height: 30px;
-    min-height: 30px;
-    padding: 10px 14px;
-    border: 0.7px solid #565EEF;
-    border-radius: 4px;
-    color: #565EEF;
-    background: transparent;
-    font-family: Roboto, sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 10px;
-    letter-spacing: -0.01em;
-    text-align: center;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-  }
-
-  .edit-link:hover,
-  .edit-link:active,
-  .edit-link:focus-visible {
-    background: #565EEF;
-    color: #FFFFFF;
-  }
-
   ${PageActions} {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
     margin-top: 18px;
-
-    button {
-      box-sizing: border-box;
-      height: 30px;
-      min-height: 30px;
-      padding: 10px 14px;
-      border: 0.7px solid #565EEF;
-      border-radius: 4px;
-      background: #565EEF;
-      color: #FFFFFF;
-      font-family: Roboto, sans-serif;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 10px;
-      letter-spacing: -0.01em;
-      text-align: center;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    button.secondary {
-      width: 131px;
-      background: transparent;
-      color: #565EEF;
-    }
-
-    button:last-child {
-      width: 86px;
-      letter-spacing: 0;
-    }
-
-    button.secondary:hover,
-    button.secondary:active,
-    button.secondary:focus-visible {
-      background: #565EEF;
-      color: #FFFFFF;
-    }
-
-    button:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
   }
 
   @media (max-width: 700px) {
@@ -409,7 +341,9 @@ export default function TaskPage() {
         <ViewCard>
           <p role="alert">{error}</p>
           <PageActions>
-            <button type="button" onClick={closeTask}>Закрыть</button>
+            <CloseButton type="button" onClick={closeTask}>
+              Закрыть
+            </CloseButton>
           </PageActions>
         </ViewCard>
       </ViewTaskOverlay>
@@ -531,26 +465,24 @@ export default function TaskPage() {
         )}
 
         <PageActions>
-          <Link
-            className="edit-link"
+          <EditTaskButton
             to={`/card/${id}/edit`}
             state={isModal ? { backgroundLocation } : undefined}
           >
             Редактировать задачу
-          </Link>
+          </EditTaskButton>
 
-          <button
+          <DeleteButton
             type="button"
-            className="secondary"
             disabled={isDeleting}
             onClick={handleDelete}
           >
             {isDeleting ? "Удаляем..." : "Удалить задачу"}
-          </button>
+          </DeleteButton>
 
-          <button type="button" onClick={closeTask}>
+          <CloseButton type="button" onClick={closeTask}>
             Закрыть
-          </button>
+          </CloseButton>
         </PageActions>
       </ViewCard>
     </ViewTaskOverlay>
