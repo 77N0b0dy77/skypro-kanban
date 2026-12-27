@@ -1,3 +1,4 @@
+
 import { createGlobalStyle } from "styled-components";
 
 const GlobalStyle = createGlobalStyle`
@@ -57,58 +58,32 @@ const GlobalStyle = createGlobalStyle`
     padding: 0 30px;
   }
 
-  body.dark-theme {
-    background: #15151c;
-    color: #e8eaf0;
-  }
-
-  body.dark-theme .wrapper,
-  body.dark-theme main {
-    background: #15151c;
-    color: #e8eaf0;
-  }
-
-  body.dark-theme header {
-    background: #20202b;
-  }
-
-  body.dark-theme article {
-    color: #e8eaf0;
-  }
-
-  body.dark-theme article h3,
-  body.dark-theme article p,
-  body.dark-theme article span {
-    color: inherit;
-  }
-
   body.dark-theme .pop-browse__block,
-  body.dark-theme .pop-browse__content {
-    background-color: #20202b !important;
-    color: #f3f5f9 !important;
-    border-color: #383846 !important;
+  body.dark-theme .pop-browse__content,
+  body.dark-theme .pop-new-card__block,
+  body.dark-theme .pop-new-card__content,
+  body.dark-theme .calendar__block,
+  body.dark-theme .calendar__content {
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
   }
 
   body.dark-theme .pop-browse__ttl,
   body.dark-theme .pop-browse__content h3,
   body.dark-theme .pop-browse__content p,
   body.dark-theme .pop-browse__content label,
-  body.dark-theme .pop-browse__content .subttl {
-    color: #f3f5f9 !important;
-  }
-
-  body.dark-theme .pop-new-card__block,
-  body.dark-theme .pop-new-card__content {
-    background-color: #20202b !important;
-    color: #f3f5f9 !important;
-    border-color: #383846 !important;
-  }
-
+  body.dark-theme .pop-browse__content .subttl,
   body.dark-theme .pop-new-card__ttl,
   body.dark-theme .pop-new-card__content p,
   body.dark-theme .pop-new-card__content label,
-  body.dark-theme .pop-new-card__content .subttl {
-    color: #f3f5f9 !important;
+  body.dark-theme .pop-new-card__content .subttl,
+  body.dark-theme .calendar__ttl,
+  body.dark-theme .calendar__month,
+  body.dark-theme .calendar__day-name,
+  body.dark-theme .calendar__p,
+  body.dark-theme .calendar__period {
+    color: var(--text-h) !important;
   }
 
   body.dark-theme .pop-new-card input,
@@ -117,39 +92,21 @@ const GlobalStyle = createGlobalStyle`
   body.dark-theme .pop-browse textarea,
   body.dark-theme .pop-new-card select,
   body.dark-theme .pop-browse select {
-    background-color: #15151c !important;
-    color: #f3f5f9 !important;
-    border-color: #454d5c !important;
+    background-color: var(--bg) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
   }
 
   body.dark-theme .pop-new-card input::placeholder,
   body.dark-theme .pop-new-card textarea::placeholder,
   body.dark-theme .pop-browse input::placeholder,
   body.dark-theme .pop-browse textarea::placeholder {
-    color: #929aaa !important;
+    color: var(--muted) !important;
   }
 
-  body.dark-theme .calendar {
-    color: #f3f5f9 !important;
-  }
-
-  body.dark-theme .calendar__block,
-  body.dark-theme .calendar__content {
-    background-color: #20202b !important;
-    color: #f3f5f9 !important;
-    border-color: #383846 !important;
-  }
-
-  body.dark-theme .calendar__ttl,
-  body.dark-theme .calendar__month,
-  body.dark-theme .calendar__day-name,
-  body.dark-theme .calendar__p,
-  body.dark-theme .calendar__period {
-    color: #f3f5f9 !important;
-  }
-
+  body.dark-theme .calendar,
   body.dark-theme .calendar__cell {
-    color: #e8eaf0 !important;
+    color: var(--text) !important;
   }
 
   body.dark-theme .calendar__cell._other-month {
@@ -157,33 +114,33 @@ const GlobalStyle = createGlobalStyle`
   }
 
   body.dark-theme .calendar__cell._weekend {
-    color: #a6adbb !important;
+    color: var(--muted) !important;
   }
 
   body.dark-theme .calendar__cell._active-day,
   body.dark-theme .calendar__cell._current {
-    background-color: #565eef !important;
+    background-color: var(--accent) !important;
     color: #ffffff !important;
   }
 
   body.dark-theme .calendar__nav,
   body.dark-theme .nav__action {
-    color: #f3f5f9;
+    color: var(--text-h);
   }
 
   body.dark-theme .nav__action svg path {
-    fill: #f3f5f9;
+    fill: var(--text-h);
   }
 
   body.dark-theme .pop-new-card button,
   body.dark-theme .pop-browse button {
-    color: #f3f5f9;
+    color: var(--text);
   }
 
   body.dark-theme [data-theme-surface="true"] {
-    background: #20202b;
-    color: #e8eaf0;
-    border-color: #383846;
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
   }
 
   @media (max-width: 768px) {

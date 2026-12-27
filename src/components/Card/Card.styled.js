@@ -20,23 +20,20 @@ const topicPalette = {
   `,
 };
 
+
 export const CardItem = styled.article`
   width: 100%;
   min-width: 0;
   padding: 5px;
-  animation: card-animation 500ms linear;
+  cursor: grab;
+  opacity: ${({ $isDragging }) => ($isDragging ? 0.4 : 1)};
+  transition: opacity 0.2s ease, transform 0.2s ease;
 
-  @keyframes card-animation {
-    0% {
-      height: 0;
-      opacity: 0;
-    }
-    100% {
-      height: auto;
-      opacity: 1;
-    }
+  &:active {
+    cursor: grabbing;
   }
 `;
+
 
 
 export const CardSurface = styled.div`
