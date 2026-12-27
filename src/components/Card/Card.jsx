@@ -28,9 +28,13 @@ function Card({ id, topic, title, date }) {
   };
 
   const formattedDate = date
-    ? date.split("-").reverse().map((part, index) =>
-        index === 2 ? part.slice(-2) : part
-      ).join(".")
+    ? new Date(date).toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
     : "";
 
   return (
@@ -52,10 +56,7 @@ function Card({ id, topic, title, date }) {
         </CardTop>
 
         <CardBody>
-          <Link
-            to={`/card/${id}`}
-            state={taskLinkState}
-          >
+          <Link to={`/card/${id}`} state={taskLinkState}>
             <CardTitle>{title}</CardTitle>
           </Link>
 
