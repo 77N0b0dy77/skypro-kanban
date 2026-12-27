@@ -1,0 +1,159 @@
+
+import { createGlobalStyle } from "styled-components";
+
+const GlobalStyle = createGlobalStyle`
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+  }
+
+  body {
+    --text: ${({ theme }) => theme.colors.text};
+    --text-h: ${({ theme }) => theme.colors.textHeading};
+    --muted: ${({ theme }) => theme.colors.muted};
+    --bg: ${({ theme }) => theme.colors.background};
+    --surface: ${({ theme }) => theme.colors.surface};
+    --border: ${({ theme }) => theme.colors.border};
+    --accent: ${({ theme }) => theme.colors.accent};
+    --accent-hover: ${({ theme }) => theme.colors.accentHover};
+    --column-bg: ${({ theme }) => theme.colors.columnBackground};
+    --shadow: ${({ theme }) => theme.colors.shadow};
+
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    transition: background .2s ease, color .2s ease;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+  }
+
+  button, a {
+    cursor: pointer;
+  }
+
+  a, a:visited {
+    text-decoration: none;
+  }
+
+  .wrapper {
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    transition: background .2s ease;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 0 30px;
+  }
+
+  body.dark-theme .pop-browse__block,
+  body.dark-theme .pop-browse__content,
+  body.dark-theme .pop-new-card__block,
+  body.dark-theme .pop-new-card__content,
+  body.dark-theme .calendar__block,
+  body.dark-theme .calendar__content {
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+  }
+
+  body.dark-theme .pop-browse__ttl,
+  body.dark-theme .pop-browse__content h3,
+  body.dark-theme .pop-browse__content p,
+  body.dark-theme .pop-browse__content label,
+  body.dark-theme .pop-browse__content .subttl,
+  body.dark-theme .pop-new-card__ttl,
+  body.dark-theme .pop-new-card__content p,
+  body.dark-theme .pop-new-card__content label,
+  body.dark-theme .pop-new-card__content .subttl,
+  body.dark-theme .calendar__ttl,
+  body.dark-theme .calendar__month,
+  body.dark-theme .calendar__day-name,
+  body.dark-theme .calendar__p,
+  body.dark-theme .calendar__period {
+    color: var(--text-h) !important;
+  }
+
+  body.dark-theme .pop-new-card input,
+  body.dark-theme .pop-new-card textarea,
+  body.dark-theme .pop-browse input,
+  body.dark-theme .pop-browse textarea,
+  body.dark-theme .pop-new-card select,
+  body.dark-theme .pop-browse select {
+    background-color: var(--bg) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+  }
+
+  body.dark-theme .pop-new-card input::placeholder,
+  body.dark-theme .pop-new-card textarea::placeholder,
+  body.dark-theme .pop-browse input::placeholder,
+  body.dark-theme .pop-browse textarea::placeholder {
+    color: var(--muted) !important;
+  }
+
+  body.dark-theme .calendar,
+  body.dark-theme .calendar__cell {
+    color: var(--text) !important;
+  }
+
+  body.dark-theme .calendar__cell._other-month {
+    color: #687386 !important;
+  }
+
+  body.dark-theme .calendar__cell._weekend {
+    color: var(--muted) !important;
+  }
+
+  body.dark-theme .calendar__cell._active-day,
+  body.dark-theme .calendar__cell._current {
+    background-color: var(--accent) !important;
+    color: #ffffff !important;
+  }
+
+  body.dark-theme .calendar__nav,
+  body.dark-theme .nav__action {
+    color: var(--text-h);
+  }
+
+  body.dark-theme .nav__action svg path {
+    fill: var(--text-h);
+  }
+
+  body.dark-theme .pop-new-card button,
+  body.dark-theme .pop-browse button {
+    color: var(--text);
+  }
+
+  body.dark-theme [data-theme-surface="true"] {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 0 16px;
+    }
+  }
+
+  @media (max-width: 495px) {
+    .container {
+      padding: 0 12px;
+    }
+  }
+`;
+
+export default GlobalStyle;
