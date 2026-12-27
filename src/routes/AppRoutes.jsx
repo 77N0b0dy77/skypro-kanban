@@ -17,7 +17,6 @@ export default function AppRoutes() {
 
   return (
     <>
-      {/* Основная страница или фоновая доска */}
       <Routes location={backgroundLocation || location}>
         <Route path="/login" element={<SignInPage />} />
         <Route path="/register" element={<SignUpPage />} />
@@ -34,16 +33,16 @@ export default function AppRoutes() {
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
 
-{backgroundLocation && (
-  <Routes>
-    <Route element={<ProtectedRoute />}>
-      <Route path="/exit" element={<ExitPage />} />
-      <Route path="/tasks/new" element={<NewTaskPage />} />
-      <Route path="/card/:id" element={<TaskPage />} />
-      <Route path="/card/:id/edit" element={<EditTaskPage />} />
-    </Route>
-  </Routes>
-)}
+      {backgroundLocation && (
+        <Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/exit" element={<ExitPage />} />
+            <Route path="/tasks/new" element={<NewTaskPage />} />
+            <Route path="/card/:id" element={<TaskPage />} />
+            <Route path="/card/:id/edit" element={<EditTaskPage />} />
+          </Route>
+        </Routes>
+      )}
     </>
   );
 }
