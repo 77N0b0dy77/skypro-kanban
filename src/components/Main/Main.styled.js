@@ -1,3 +1,4 @@
+
 import styled from "styled-components";
 
 export const MainRoot = styled.main`
@@ -10,21 +11,25 @@ export const MainContainer = styled.div`
   width: 100%;
   max-width: 1260px;
   margin: 0 auto;
-  padding: 40px 30px 64px;
+  padding: 25px 30px 49px;
 
-  @media (max-width: 495px) { padding: 24px 16px 90px; }
+  @media screen and (max-width: 1200px) {
+    padding-top: 40px;
+    padding-bottom: 64px;
+  }
+
+  @media screen and (max-width: 495px) {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
 `;
 
 export const MainContent = styled.div`
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 18px;
+  display: flex;
 
-  @media (max-width: 1200px) {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
+  @media screen and (max-width: 1200px) {
+    display: block;
   }
 `;
 

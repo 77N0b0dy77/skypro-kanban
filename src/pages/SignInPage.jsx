@@ -13,24 +13,30 @@ export default function SignInPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setError("");
-    const normalizedEmail = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || !password) {
-      setError("Введите корректную электронную почту и пароль.");
-      return;
-    }
-    setIsSubmitting(true);
-    try {
-      await login({ login: normalizedEmail, password });
-      navigate(location.state?.from?.pathname || "/", { replace: true });
-    } catch (requestError) {
-      setError(getApiError(requestError));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  
+const handleSubmit = async (event) => {
+  event.preventDefault();
+  setError("");
+
+  const normalizedEmail = email.trim();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || !password) {
+    setError("Введите корректную электронную почту и пароль.");
+    return;
+  }
+
+  setIsSubmitting(true);
+
+  try {
+    await login({ login: normalizedEmail, password });
+    navigate("/", { replace: true });
+  } catch (requestError) {
+    setError(getApiError(requestError));
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   return (
     <AuthScreen>

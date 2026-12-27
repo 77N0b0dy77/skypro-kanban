@@ -12,6 +12,8 @@ export const UserPopup = styled.div`
   background: #fff;
   box-shadow: 0 10px 39px rgba(26, 56, 101, .16);
   text-align: center;
+
+  body.dark-theme & { background: #292e39; border-color: #454d5d; }
 `;
 
 export const UserName = styled.p`
@@ -20,6 +22,7 @@ export const UserName = styled.p`
   font-size: 14px;
   line-height: 21px;
   font-weight: 500;
+  body.dark-theme & { color: #f3f5f9; }
 `;
 
 export const UserMail = styled.p`
@@ -38,6 +41,7 @@ export const ThemeRow = styled.label`
   margin-bottom: 22px;
   color: #000;
   font-size: 14px;
+  body.dark-theme & { color: #f3f5f9; }
 `;
 
 export const ThemeSwitch = styled.input`

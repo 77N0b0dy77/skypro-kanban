@@ -1,61 +1,83 @@
+
 import styled, { css } from "styled-components";
 
 const topicPalette = {
-  green: css`background: #B4FDD1; color: #06B16E;`,
-  purple: css`background: #E9D4FF; color: #9A48F1;`,
-  orange: css`background: #FFE4C2; color: #FF6D00;`,
-  gray: css`background: #EAEEF6; color: #94A6BE;`,
+  green: css`
+    background: #B4FDD1;
+    color: #06B16E;
+  `,
+  purple: css`
+    background: #E9D4FF;
+    color: #9A48F1;
+  `,
+  orange: css`
+    background: #FFE4C2;
+    color: #FF6D00;
+  `,
+  gray: css`
+    background: #94A6BE;
+    color: #FFFFFF;
+  `,
 };
 
 export const CardItem = styled.article`
   width: 100%;
   min-width: 0;
-  animation: card-appear .35s ease both;
+  padding: 5px;
+  animation: card-animation 500ms linear;
 
-  @keyframes card-appear {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes card-animation {
+    0% {
+      height: 0;
+      opacity: 0;
+    }
+    100% {
+      height: auto;
+      opacity: 1;
+    }
   }
 
-  @media (max-width: 1200px) { width: 230px; flex: 0 0 230px; }
+  @media screen and (max-width: 1200px) {
+    width: 230px;
+    flex: 0 0 230px;
+  }
 `;
 
 export const CardSurface = styled.div`
-  width: 100%;
-  min-height: 130px;
-  padding: 15px 13px;
+  width: 220px;
+  height: 130px;
+  background: #FFFFFF;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(26, 56, 101, .04);
-  transition: box-shadow .2s ease, transform .2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(26, 56, 101, .10);
-  }
+  align-items: flex-start;
+  justify-content: stretch;
+  padding: 15px 13px 19px;
 `;
 
 export const CardTop = styled.div`
   width: 100%;
-  min-height: 24px;
-  margin-bottom: 10px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 `;
 
 export const Topic = styled.span`
+  width: auto;
   max-width: calc(100% - 35px);
-  padding: 5px 12px;
-  overflow: hidden;
+  height: 20px;
+  padding: 5px 14px;
   border-radius: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 10px;
   line-height: 10px;
   font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+
   ${({ $color }) => topicPalette[$color] || topicPalette.gray}
 `;
 
@@ -65,10 +87,12 @@ export const MoreLink = styled.a`
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 3px;
-  border-radius: 4px;
+  padding: 2px;
 
-  &:hover { background: #EAEEF6; }
+  &:hover {
+    background: #EAEEF6;
+    border-radius: 4px;
+  }
 `;
 
 export const MoreDot = styled.span`
@@ -79,35 +103,41 @@ export const MoreDot = styled.span`
 `;
 
 export const CardBody = styled.div`
-  flex: 1;
-  min-height: 64px;
+  width: 100%;
+  height: 64px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
 
-  > a { color: inherit; }
+  > a {
+    color: inherit;
+    text-decoration: none;
+  }
 `;
 
 export const CardTitle = styled.h3`
   margin: 0 0 10px;
-  color: #000;
+  color: #000000;
   font-size: 14px;
   line-height: 18px;
   font-weight: 500;
   overflow-wrap: anywhere;
 
-  a:hover &, &:hover { color: #565EEF; }
+  &:hover {
+    color: #565EEF;
+  }
 `;
 
 export const CardDate = styled.div`
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
   color: #94A6BE;
   font-size: 10px;
   line-height: 13px;
-  letter-spacing: .2px;
+  letter-spacing: 0.2px;
 `;
 
 export const CalendarIcon = styled.svg`
@@ -116,7 +146,7 @@ export const CalendarIcon = styled.svg`
   flex: 0 0 13px;
   fill: none;
   stroke: #94A6BE;
-  stroke-width: .8;
+  stroke-width: 0.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 `;
